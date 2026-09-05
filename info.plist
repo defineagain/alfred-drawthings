@@ -1,0 +1,862 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.antigravity.drawthings.alfred</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<!-- dt -> generate.py -->
+		<key>01111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>02222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- generate.py -> notification -->
+		<key>02222222-2222-2222-2222-222222222222</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>03333333-3333-3333-3333-333333333333</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dtr -> generate.py -->
+		<key>04444444-4444-4444-4444-444444444444</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>05555555-5555-5555-5555-555555555555</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- generate.py (refine) -> notification -->
+		<key>05555555-5555-5555-5555-555555555555</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>03333333-3333-3333-3333-333333333333</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dt:models -> set_config.py -->
+		<key>11111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>12222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- set_config.py -> notification -->
+		<key>12222222-2222-2222-2222-222222222222</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>13333333-3333-3333-3333-333333333333</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dt:config -> set_config.py -->
+		<key>21111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>12222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dt:loras -> set_config.py -->
+		<key>31111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>12222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dt:shoot -> set_config.py -->
+		<key>41111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>12222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Antigravity</string>
+	<key>description</key>
+	<string>Draw Things CLI with Shoot Types, Configuration Sets, Visionary Artist &amp; ENI Shoot Bible LLM refinement, LoRAs &amp; full config control</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Draw Things CLI</string>
+	<key>objects</key>
+	<array>
+		<!-- 1. Generate Image Keyword / Script Filter (dt) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Type prompt to generate image...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/prompt_filter.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Generate AI image with Draw Things CLI (e.g. dt Cyberpunk city --steps 20)</string>
+				<key>title</key>
+				<string>Draw Things CLI</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>01111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- Action: Run python3 src/generate.py -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 src/generate.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>02222222-2222-2222-2222-222222222222</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+
+		<!-- 2. Refine & Generate Keyword / Script Filter (dtr) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dtr</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Preparing prompt refinement...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/prompt_filter.py --force-refine "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Refine prompt with Visionary + ENI Shoot Bible LLM then generate image</string>
+				<key>title</key>
+				<string>Draw Things Refine &amp; Generate</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>04444444-4444-4444-4444-444444444444</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- Action: Run generate.py - -refine -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 src/generate.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>05555555-5555-5555-5555-555555555555</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+
+		<!-- Post Notification for Generation -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Draw Things CLI</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>03333333-3333-3333-3333-333333333333</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+
+		<!-- 3. Models Selection Script Filter (dt:models) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt:models</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Fetching downloaded Draw Things models...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/list_models.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>List and select active Draw Things base model (Use --all for remote models)</string>
+				<key>title</key>
+				<string>Draw Things Models</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>11111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- 4. LoRAs Selection Script Filter (dt:loras) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt:loras</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Scanning installed Draw Things LoRAs...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/list_loras.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Browse and select active LoRA (Mystic LoRA, Bloom, Realism, etc.)</string>
+				<key>title</key>
+				<string>Draw Things LoRAs</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>31111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- 5. Shoot Types Script Filter (dt:shoot & dt:shoots & dt:preset) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt:shoot</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Loading Shoot Types and Configuration Sets...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/list_shoots.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Browse, switch, save, and import Shoot Types (Bath Georgian, Vogue, 35mm Film)</string>
+				<key>title</key>
+				<string>Draw Things Shoot Types</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>41111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- 6. Config / Settings Script Filter (dt:config & dt:set) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt:config</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Loading Draw Things settings...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/config.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>View and change Draw Things parameters (shoot types, model, lora, auto-refine, steps)</string>
+				<key>title</key>
+				<string>Draw Things Settings</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>21111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- Action: Run set_config.py -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 src/set_config.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>12222222-2222-2222-2222-222222222222</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+
+		<!-- Notification for Config Update -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Draw Things Configuration</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>13333333-3333-3333-3333-333333333333</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+
+	<!-- Alfred 5 User Configuration UI -->
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>~/.local/bin/draw-things-cli</string>
+				<key>placeholder</key>
+				<string>~/.local/bin/draw-things-cli</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Path to the draw-things-cli executable</string>
+			<key>label</key>
+			<string>CLI Binary Path</string>
+			<key>type</key>
+			<string>filepicker</string>
+			<key>variable</key>
+			<string>CLI_PATH</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>bath_georgian</string>
+				<key>placeholder</key>
+				<string>bath_georgian</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Active default Shoot Type preset (e.g. bath_georgian, krea_mystic, vogue_portrait)</string>
+			<key>label</key>
+			<string>Default Shoot Type</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>ACTIVE_SHOOT</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>z_image_turbo_1.0_q8p.ckpt</string>
+				<key>placeholder</key>
+				<string>z_image_turbo_1.0_q8p.ckpt</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Default AI model name or checkpoint file</string>
+			<key>label</key>
+			<string>Default Model</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_MODEL</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>mystic_z_lora_f16.ckpt</string>
+				<key>placeholder</key>
+				<string>mystic_z_lora_f16.ckpt</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Default active LoRA checkpoint filename (e.g. mystic_z_lora_f16.ckpt or none)</string>
+			<key>label</key>
+			<string>Default LoRA</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_LORA</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>1.0</string>
+				<key>placeholder</key>
+				<string>1.0</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Default LoRA intensity weight (e.g. 1.0)</string>
+			<key>label</key>
+			<string>Default LoRA Weight</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_LORA_WEIGHT</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<false/>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Automatically refine all prompts via Visionary + ENI Shoot Bible LLM before generation</string>
+			<key>label</key>
+			<string>Auto-Refine Prompts (LLM)</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>AUTO_REFINE</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>llama3:latest</string>
+				<key>placeholder</key>
+				<string>llama3:latest</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Ollama model used for prompt refinement (e.g. llama3:latest, gemma4:12b, igorls/gemma-4-12B-it-heretic-GGUF:latest)</string>
+			<key>label</key>
+			<string>LLM Model</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>LLM_MODEL</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>8</string>
+				<key>placeholder</key>
+				<string>8</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Number of diffusion sampling steps</string>
+			<key>label</key>
+			<string>Default Steps</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_STEPS</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>1024</string>
+				<key>placeholder</key>
+				<string>1024</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Default image width in pixels</string>
+			<key>label</key>
+			<string>Default Width</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_WIDTH</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>1024</string>
+				<key>placeholder</key>
+				<string>1024</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Default image height in pixels</string>
+			<key>label</key>
+			<string>Default Height</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_HEIGHT</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>1.0</string>
+				<key>placeholder</key>
+				<string>1.0</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Guidance scale (CFG)</string>
+			<key>label</key>
+			<string>Default CFG</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>DEFAULT_CFG</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>~/Pictures/DrawThings</string>
+				<key>placeholder</key>
+				<string>~/Pictures/DrawThings</string>
+				<key>required</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Folder where generated output images are stored</string>
+			<key>label</key>
+			<string>Output Directory</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>OUTPUT_DIR</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<true/>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Automatically open generated image in Preview</string>
+			<key>label</key>
+			<string>Auto-Open Image</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>OPEN_AFTER</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<false/>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Automatically copy generated image to system clipboard</string>
+			<key>label</key>
+			<string>Copy to Clipboard</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>COPY_TO_CLIPBOARD</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<false/>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Use Draw Things cloud compute instead of local GPU</string>
+			<key>label</key>
+			<string>Cloud Compute Mode</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>CLOUD_COMPUTE</string>
+		</dict>
+	</array>
+	<key>version</key>
+	<string>2.0.0</string>
+	<key>webaddress</key>
+	<string>https://github.com/drawthingsai/draw-things-community</string>
+</dict>
+</plist>
