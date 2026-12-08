@@ -26,6 +26,9 @@ def main():
         "src/list_loras.py",
         "src/config.py",
         "src/set_config.py",
+        "src/preset_sync.py",
+        "src/list_preset_sync.py",
+        "src/sync_action.py",
     ]
 
     print(f"Creating Alfred Workflow bundle: {output_filename}")

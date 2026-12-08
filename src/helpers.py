@@ -36,7 +36,9 @@ DEFAULT_CONFIG = {
     "refine_mode": "unified",
     "active_shoot": "bath_georgian",
     "llm_model": "llama3:latest",
-    "download_missing": "true"
+    "download_missing": "true",
+    "custom_configs_path": "",
+    "drawthings_scripts_dir": ""
 }
 
 

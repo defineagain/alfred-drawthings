@@ -167,6 +167,35 @@ def main():
             "icon": {"path": "icon.png"}
         })
 
+        try:
+            from preset_sync import (
+                get_custom_configs_path,
+                get_drawthings_scripts_dir,
+                get_launchagent_status,
+                inspect_presets_source,
+            )
+
+            sync_configs = get_custom_configs_path(config)
+            sync_scripts = get_drawthings_scripts_dir(config)
+            sync_source = inspect_presets_source(sync_configs)
+            watcher_status = get_launchagent_status()
+            watcher_label = "ON" if watcher_status.get("installed") else "OFF"
+            preset_cnt = len(sync_source.get("presets_map", {}))
+            sync_state_str = f"{preset_cnt} presets" if sync_source.get("valid") else "custom_configs.json not found"
+            items.append({
+                "title": "🔄 7. Draw Things Script Presets Sync (use keyword: dt:sync)",
+                "subtitle": f"{sync_state_str} | Auto-Sync Watcher: {watcher_label} | Scripts: {sync_scripts}",
+                "valid": False,
+                "icon": {"path": "icon.png"}
+            })
+        except Exception:
+            items.append({
+                "title": "🔄 7. Draw Things Script Presets Sync (use keyword: dt:sync)",
+                "subtitle": "Type 'dt:sync' in Alfred to sync saved Draw Things presets into .js scripts",
+                "valid": False,
+                "icon": {"path": "icon.png"}
+            })
+
         alfred_output(items)
         return
 
