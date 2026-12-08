@@ -134,11 +134,53 @@
 				<false/>
 			</dict>
 		</array>
+		<!-- Hotkey -> dt:sync -->
+		<key>50000000-0000-0000-0000-000000000000</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>51111111-1111-1111-1111-111111111111</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- dt:sync -> sync_action.py -->
+		<key>51111111-1111-1111-1111-111111111111</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>52222222-2222-2222-2222-222222222222</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<!-- sync_action.py -> notification -->
+		<key>52222222-2222-2222-2222-222222222222</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>13333333-3333-3333-3333-333333333333</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 	</dict>
 	<key>createdby</key>
 	<string>Antigravity</string>
 	<key>description</key>
-	<string>Draw Things CLI with Shoot Types, Configuration Sets, Visionary Artist &amp; ENI Shoot Bible LLM refinement, LoRAs &amp; full config control</string>
+	<string>Draw Things CLI with Shoot Types, Configuration Sets, Draw Things Script Preset Sync (dt:sync), Visionary Artist &amp; ENI Shoot Bible LLM refinement, LoRAs &amp; full config control</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -571,6 +613,115 @@
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
+
+		<!-- 7. Hotkey Trigger for Preset Sync (unbound by default) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>action</key>
+				<integer>0</integer>
+				<key>argument</key>
+				<integer>0</integer>
+				<key>focusedappvariable</key>
+				<false/>
+				<key>focusedappvariablename</key>
+				<string></string>
+				<key>hotkey</key>
+				<integer>0</integer>
+				<key>hotmod</key>
+				<integer>0</integer>
+				<key>hotstring</key>
+				<string></string>
+				<key>leftcursor</key>
+				<false/>
+				<key>modsmode</key>
+				<integer>0</integer>
+				<key>relatedAppsMode</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.hotkey</string>
+			<key>uid</key>
+			<string>50000000-0000-0000-0000-000000000000</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+
+		<!-- 8. Preset Sync Dashboard Script Filter (dt:sync) -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dt:sync</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Inspecting Draw Things presets and scripts...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 src/list_preset_sync.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Sync Draw Things saved presets (custom_configs.json) into .js scripts, inject headers, and toggle LaunchAgent auto-sync</string>
+				<key>title</key>
+				<string>Draw Things Preset Sync</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>51111111-1111-1111-1111-111111111111</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+
+		<!-- Action: Run sync_action.py -->
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 src/sync_action.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>52222222-2222-2222-2222-222222222222</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 	</array>
 
 	<!-- Alfred 5 User Configuration UI -->
@@ -853,9 +1004,47 @@
 			<key>variable</key>
 			<string>CLOUD_COMPUTE</string>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>~/Library/Containers/com.liuliu.draw-things/Data/Documents/Models/custom_configs.json</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Optional override path to Draw Things custom_configs.json (or External Models folder). Leave blank for default macOS Draw Things container.</string>
+			<key>label</key>
+			<string>Draw Things Saved Presets (custom_configs.json)</string>
+			<key>type</key>
+			<string>filepicker</string>
+			<key>variable</key>
+			<string>CUSTOM_CONFIGS_PATH</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>~/Library/Containers/com.liuliu.draw-things/Data/Documents/Scripts</string>
+				<key>required</key>
+				<false/>
+			</dict>
+			<key>description</key>
+			<string>Optional override path to Draw Things Scripts folder containing .js scripts. Leave blank for default macOS Draw Things container.</string>
+			<key>label</key>
+			<string>Draw Things Scripts Folder</string>
+			<key>type</key>
+			<string>filepicker</string>
+			<key>variable</key>
+			<string>DRAWTHINGS_SCRIPTS_DIR</string>
+		</dict>
 	</array>
 	<key>version</key>
-	<string>2.0.0</string>
+	<string>2.1.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/drawthingsai/draw-things-community</string>
 </dict>
