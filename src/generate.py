@@ -114,7 +114,7 @@ def check_and_fix_model_lora_compatibility(model_filename: str, lora_filename: s
         model_arch = "flux2_9b"
     elif "flux" in m_lower:
         model_arch = "flux1"
-    elif "sdxl" in m_lower or "xl" in l_lower:
+    elif "sdxl" in m_lower or "xl" in m_lower:
         model_arch = "sdxl"
 
     if lora_ver != model_arch:
@@ -145,6 +145,39 @@ def parse_prompt_args(raw_input: str, config: dict):
         lora_weight = float(config.get("default_lora_weight", active_shoot.get("lora_weight", 1.0)))
     except (ValueError, TypeError):
         lora_weight = 1.0
+
+    # Resolve multi-LoRA list (respecting single-LoRA overrides via dt:loras if different)
+    raw_loras = config.get("default_loras")
+    if not isinstance(raw_loras, list):
+        raw_loras = active_shoot.get("loras")
+    loras = []
+    if isinstance(raw_loras, list) and raw_loras:
+        first_file = raw_loras[0].get("file", "") if isinstance(raw_loras[0], dict) else str(raw_loras[0])
+        if not lora or lora.lower() == "none":
+            loras = []
+        elif first_file == lora:
+            for item in raw_loras:
+                if isinstance(item, dict) and item.get("file") and str(item["file"]).lower() != "none":
+                    loras.append({
+                        "file": str(item["file"]),
+                        "weight": float(item.get("weight", 1.0)),
+                    })
+                elif isinstance(item, str) and item.strip() and item.strip().lower() != "none":
+                    loras.append({"file": item.strip(), "weight": 1.0})
+            if loras:
+                loras[0]["weight"] = lora_weight
+        else:
+            loras = [{"file": lora, "weight": lora_weight}]
+    elif lora and lora.lower() != "none":
+        loras = [{"file": lora, "weight": lora_weight}]
+
+    raw_shift = config.get("default_shift", active_shoot.get("shift", ""))
+    shift = None
+    if raw_shift not in (None, ""):
+        try:
+            shift = float(raw_shift)
+        except (ValueError, TypeError):
+            shift = None
 
     try:
         steps = int(config.get("default_steps", active_shoot.get("steps", 8)))
@@ -192,8 +225,26 @@ def parse_prompt_args(raw_input: str, config: dict):
             shoot_obj = get_shoot_by_id(tokens[i + 1])
             shoot_name = shoot_obj.get("name", tokens[i + 1])
             model = shoot_obj.get("model", model)
-            lora = shoot_obj.get("lora", lora)
-            lora_weight = float(shoot_obj.get("lora_weight", lora_weight))
+            lora = shoot_obj.get("lora", "none")
+            lora_weight = float(shoot_obj.get("lora_weight", 1.0))
+            shoot_loras = shoot_obj.get("loras")
+            if isinstance(shoot_loras, list) and shoot_loras:
+                loras = [
+                    {"file": str(item["file"]), "weight": float(item.get("weight", 1.0))}
+                    for item in shoot_loras
+                    if isinstance(item, dict) and item.get("file") and str(item["file"]).lower() != "none"
+                ]
+            elif lora and lora.lower() != "none":
+                loras = [{"file": lora, "weight": lora_weight}]
+            else:
+                loras = []
+            if shoot_obj.get("shift") not in (None, ""):
+                try:
+                    shift = float(shoot_obj["shift"])
+                except (ValueError, TypeError):
+                    shift = None
+            else:
+                shift = None
             width = int(shoot_obj.get("width", width))
             height = int(shoot_obj.get("height", height))
             steps = int(shoot_obj.get("steps", steps))
@@ -207,15 +258,19 @@ def parse_prompt_args(raw_input: str, config: dict):
             i += 2
         elif token == "--lora" and i + 1 < len(tokens):
             lora = tokens[i + 1]
+            loras = [] if lora.lower() == "none" else [{"file": lora, "weight": lora_weight}]
             i += 2
         elif token in ("--lora-weight", "--weight") and i + 1 < len(tokens):
             try:
                 lora_weight = float(tokens[i + 1])
+                if loras:
+                    loras[0]["weight"] = lora_weight
             except ValueError:
                 pass
             i += 2
         elif token in ("--no-lora", "--disable-lora"):
             lora = "none"
+            loras = []
             i += 1
         elif token in ("--refine", "-r", "--force-refine"):
             should_refine = True
@@ -283,10 +338,12 @@ def parse_prompt_args(raw_input: str, config: dict):
         "model": model,
         "lora": lora,
         "lora_weight": lora_weight,
+        "loras": loras,
         "steps": steps,
         "width": width,
         "height": height,
         "cfg": cfg,
+        "shift": shift,
         "seed": seed,
         "strength": strength,
         "refine_mode": refine_mode,
@@ -345,8 +402,29 @@ def main():
 
     final_prompt = params["prompt"]
 
-    # Check & fix Model/LoRA architecture compatibility
-    params["model"], params["lora"], lora_ver = check_and_fix_model_lora_compatibility(params["model"], params["lora"])
+    # Check & fix Model/LoRA architecture compatibility across all configured LoRAs
+    raw_loras = params.get("loras") or []
+    validated_loras = []
+    for item in raw_loras:
+        l_file = item.get("file", "none")
+        l_weight = float(item.get("weight", 1.0))
+        if not l_file or l_file.lower() == "none":
+            continue
+        aligned_model, aligned_lora, aligned_ver = check_and_fix_model_lora_compatibility(params["model"], l_file)
+        params["model"] = aligned_model
+        if aligned_lora and aligned_lora.lower() != "none":
+            validated_loras.append({
+                "file": aligned_lora,
+                "weight": l_weight,
+                "version": aligned_ver,
+            })
+
+    if validated_loras:
+        params["lora"] = validated_loras[0]["file"]
+        params["lora_weight"] = validated_loras[0]["weight"]
+    else:
+        params["lora"] = "none"
+    params["loras"] = validated_loras
 
     # 1. LLM Prompt Refinement if requested/enabled
     if params["should_refine"]:
@@ -367,7 +445,12 @@ def main():
 
     # 2. Instant start notification for inference
     short_final = (params["prompt"][:25] + "...") if len(params["prompt"]) > 25 else params["prompt"]
-    lora_info = f" + LoRA ({params['lora_weight']})" if (params['lora'] and params['lora'].lower() != 'none') else ""
+    if len(params.get("loras") or []) > 1:
+        lora_info = f" + {len(params['loras'])} LoRAs"
+    elif params["lora"] and params["lora"].lower() != "none":
+        lora_info = f" + LoRA ({params['lora_weight']})"
+    else:
+        lora_info = ""
     refine_tag = " [Refined]" if params["should_refine"] else ""
     notify_macos("Draw Things AI Generator", f"🎬 [{params['shoot_name']}] {short_final}{refine_tag} ({params['steps']} steps{lora_info})")
 
@@ -400,18 +483,14 @@ def main():
     if params["model"]:
         cmd.extend(["--model", params["model"]])
 
-    # Add LoRA via --config-json if active & compatible
-    if params["lora"] and params["lora"].lower() != "none":
-        lora_config = {
-            "loras": [
-                {
-                    "file": params["lora"],
-                    "weight": params["lora_weight"],
-                    "version": lora_ver
-                }
-            ]
-        }
-        cmd.extend(["--config-json", json.dumps(lora_config)])
+    # Add LoRAs / shift via --config-json if active
+    extra_config = {}
+    if params.get("loras"):
+        extra_config["loras"] = params["loras"]
+    if params.get("shift") is not None:
+        extra_config["shift"] = params["shift"]
+    if extra_config:
+        cmd.extend(["--config-json", json.dumps(extra_config)])
 
     if params["negative_prompt"]:
         cmd.extend(["--negative-prompt", params["negative_prompt"]])

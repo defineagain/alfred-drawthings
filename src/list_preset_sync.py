@@ -170,8 +170,8 @@ def _build_dashboard(
         last_iso = state.get("last_sync_iso", "Never")
         items.append(
             {
-                "title": "🔄 Sync All Marked Scripts Now",
-                "subtitle": f"{presets_count} presets | {len(marked)}/{len(scripts)} marked ({sync_status}) | Last sync: {last_iso}",
+                "title": "🔄 Sync All Marked Scripts & CLI Shoots Now",
+                "subtitle": f"{presets_count} presets | {len(marked)}/{len(scripts)} marked ({sync_status}) + CLI shoots | Last sync: {last_iso}",
                 "arg": json.dumps({"action": "sync_all"}),
                 "icon": _icon(),
                 "mods": {

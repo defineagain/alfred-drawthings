@@ -18,6 +18,7 @@ SRC_DIR = REPO_ROOT / "src"
 sys.path.insert(0, str(SRC_DIR))
 
 import config as dt_config  # noqa: E402
+import generate  # noqa: E402
 import helpers  # noqa: E402
 import list_preset_sync  # noqa: E402
 import preset_sync  # noqa: E402
@@ -204,10 +205,15 @@ class PresetSyncTestCase(unittest.TestCase):
         self.assertFalse(discovered[0]["in_sync"])
         self.assertFalse(discovered[1]["has_markers"])
 
-        sync_res = preset_sync.sync_all_scripts(self.scripts_dir, self.configs_file)
+        sync_res = preset_sync.sync_all_scripts(
+            self.scripts_dir,
+            self.configs_file,
+            shoots_file=self.cfg_dir / "shoots.json",
+        )
         self.assertTrue(sync_res["ok"])
         self.assertEqual(set(sync_res["updated"]), {"newer.js", "older.js"})
         self.assertEqual(sync_res["unmarked"], ["unmarked.js"])
+        self.assertEqual(sync_res["shoots_sync"]["total"], 2)
         self.assertTrue(self.state_file.exists())
 
         discovered_after = {s["name"]: s for s in preset_sync.discover_scripts(self.scripts_dir)}
@@ -391,6 +397,106 @@ class PresetSyncTestCase(unittest.TestCase):
                 self.assertIn(expected, names)
             bundled_plist = plistlib.loads(zf.read("info.plist"))
             self.assertEqual(bundled_plist["version"], "2.1.0")
+
+    def test_sync_shoots_from_presets_preserves_manual_and_updates(self):
+        shoots_path = self.cfg_dir / "shoots.json"
+        manual_shoot = {
+            "id": "my_manual_shoot",
+            "name": "My Manual Shoot",
+            "model": "z_image_turbo_1.0_q8p.ckpt",
+            "lora": "none",
+            "lora_weight": 1.0,
+            "steps": 8,
+            "width": 1024,
+            "height": 1024,
+            "cfg": 1.0,
+            "is_builtin": False,
+        }
+        shoots.save_custom_shoots([manual_shoot], shoots_file=shoots_path)
+
+        presets_v1 = {
+            "Multi LoRA Editorial": {
+                "model": "krea_2_turbo_q8p.ckpt",
+                "width": 768,
+                "height": 1024,
+                "steps": 10,
+                "guidanceScale": 2.4,
+                "shift": 4.5,
+                "sampler": 10,
+                "loras": [
+                    {"file": "canon_krea2_lora_f16.ckpt", "weight": 1.03, "mode": "all"},
+                    {"file": "mystic_krea2_v2_lora_f16.ckpt", "weight": 0.85, "mode": "all"},
+                ],
+            },
+            "Old Preset": {
+                "model": "moss_image_base_i8x.ckpt",
+                "width": 1024,
+                "height": 1024,
+                "steps": 8,
+                "guidanceScale": 3.0,
+                "loras": [],
+            },
+        }
+        res1 = shoots.sync_shoots_from_presets(presets_v1, shoots_file=shoots_path)
+        self.assertEqual(set(res1["added"]), {"Multi LoRA Editorial", "Old Preset"})
+        self.assertEqual(res1["total"], 2)
+
+        loaded = shoots.load_custom_shoots(shoots_path)
+        by_id = {s["id"]: s for s in loaded}
+        self.assertIn("my_manual_shoot", by_id)
+        self.assertIn("dt_multi_lora_editorial", by_id)
+        synced = by_id["dt_multi_lora_editorial"]
+        self.assertEqual(synced["cfg"], 2.4)
+        self.assertEqual(synced["shift"], 4.5)
+        self.assertEqual(len(synced["loras"]), 2)
+        self.assertEqual(synced["lora"], "canon_krea2_lora_f16.ckpt")
+
+        # Update one preset and remove Old Preset; manual shoot must remain untouched
+        presets_v2 = {
+            "Multi LoRA Editorial": {
+                **presets_v1["Multi LoRA Editorial"],
+                "steps": 14,
+            }
+        }
+        res2 = shoots.sync_shoots_from_presets(presets_v2, shoots_file=shoots_path)
+        self.assertEqual(res2["updated"], ["Multi LoRA Editorial"])
+        self.assertEqual(res2["removed"], ["Old Preset"])
+        self.assertEqual(res2["total"], 1)
+
+        loaded2 = {s["id"]: s for s in shoots.load_custom_shoots(shoots_path)}
+        self.assertIn("my_manual_shoot", loaded2)
+        self.assertNotIn("dt_old_preset", loaded2)
+        self.assertEqual(loaded2["dt_multi_lora_editorial"]["steps"], 14)
+
+    def test_generate_parse_prompt_args_with_synced_multi_lora_shoot(self):
+        shoots_path = self.cfg_dir / "shoots.json"
+        shoots.sync_shoots_from_presets(
+            {
+                "Krea Multi": {
+                    "model": "krea_2_turbo_q8p.ckpt",
+                    "width": 832,
+                    "height": 704,
+                    "steps": 8,
+                    "guidanceScale": 1.2,
+                    "shift": 4.69,
+                    "loras": [
+                        {"file": "canon_krea2_lora_f16.ckpt", "weight": 1.03},
+                        {"file": "ultrabres_lora_f16.ckpt", "weight": 0.99},
+                    ],
+                }
+            },
+            shoots_file=shoots_path,
+        )
+        cfg = helpers.load_config()
+        params = generate.parse_prompt_args("--shoot dt_krea_multi editorial portrait", cfg)
+        self.assertEqual(params["prompt"], "editorial portrait")
+        self.assertEqual(params["model"], "krea_2_turbo_q8p.ckpt")
+        self.assertEqual(params["width"], 832)
+        self.assertEqual(params["height"], 704)
+        self.assertEqual(params["cfg"], 1.2)
+        self.assertEqual(params["shift"], 4.69)
+        self.assertEqual(len(params["loras"]), 2)
+        self.assertEqual(params["loras"][1]["file"], "ultrabres_lora_f16.ckpt")
 
 
 if __name__ == "__main__":

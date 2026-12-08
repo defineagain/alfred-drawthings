@@ -21,6 +21,7 @@ from shoots import (
     export_shoot_to_json,
     get_shoot_by_id
 )
+from preset_sync import sync_all_scripts
 
 ALIAS_MAP = {
     "shoot": "active_shoot",
@@ -120,6 +121,17 @@ def main():
             copy_text_to_clipboard(json_str)
             shoot = get_shoot_by_id(shoot_id)
             message = f"📋 Exported '{shoot['name']}' configuration to clipboard!"
+
+        elif action == "sync_shoots":
+            res = sync_all_scripts()
+            if not res.get("ok"):
+                message = f"⚠️ {res.get('error', 'Failed to sync Draw Things presets')}"
+            else:
+                shoots_info = res.get("shoots_sync") or {}
+                total = shoots_info.get("total", 0)
+                added = len(shoots_info.get("added", []))
+                updated = len(shoots_info.get("updated", []))
+                message = f"🔄 Synced {total} Draw Things preset(s) into CLI Shoots ({added} added, {updated} updated)"
 
         # ---------------------------------------------------------------------
         # Standard Settings Actions

@@ -61,9 +61,13 @@ def handle_action(payload: dict) -> str:
         updated_cnt = len(res["updated"])
         unchanged_cnt = len(res["unchanged"])
         unmarked_cnt = len(res["unmarked"])
+        shoots_info = res.get("shoots_sync") or {}
+        shoots_total = shoots_info.get("total", 0)
+        shoots_note = f", {shoots_total} CLI shoots synced" if shoots_info and "error" not in shoots_info else ""
         return (
             f"🔄 Synced {res['preset_count']} presets: "
             f"{updated_cnt} updated, {unchanged_cnt} unchanged, {unmarked_cnt} unmarked"
+            f"{shoots_note}"
         )
 
     if action == "sync_script":
@@ -160,7 +164,8 @@ def handle_action(payload: dict) -> str:
         if configs_path.exists() and scripts_dir.exists():
             sync_res = sync_all_scripts(scripts_dir=scripts_dir, configs_path=configs_path)
             if sync_res["ok"]:
-                sync_note = f" | Synced {len(sync_res['updated'])} script(s)"
+                shoots_total = (sync_res.get("shoots_sync") or {}).get("total", 0)
+                sync_note = f" | Synced {len(sync_res['updated'])} script(s), {shoots_total} CLI shoot(s)"
         return f"⚡ Enabled background preset watcher on {configs_path.parent}{sync_note} ({install_res['label']})"
 
     if action in ("open_path", "reveal_path"):

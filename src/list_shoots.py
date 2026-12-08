@@ -110,6 +110,19 @@ def main():
         return
 
     # -------------------------------------------------------------------------
+    # Mode 5: Sync Draw Things Presets into CLI Shoot Types (dt:shoot sync)
+    # -------------------------------------------------------------------------
+    if query_lower == "sync":
+        items.append({
+            "title": "🔄 Sync Draw Things Presets into CLI Shoots",
+            "subtitle": "Reads Draw Things custom_configs.json and updates CLI Shoot Types + marked .js scripts",
+            "arg": json.dumps({"action": "sync_shoots"}),
+            "icon": {"path": "icon.png"}
+        })
+        alfred_output(items)
+        return
+
+    # -------------------------------------------------------------------------
     # Main Shoot Types Browser List
     # -------------------------------------------------------------------------
     shoots = get_all_shoots()
@@ -133,7 +146,13 @@ def main():
         is_active = (s["id"] == active_id)
         active_prefix = "★ [ACTIVE] " if is_active else ""
 
-        lora_str = f"{s['lora']} ({s['lora_weight']})" if s.get("lora") and s["lora"] != "none" else "No LoRA"
+        loras_list = s.get("loras") or []
+        if len(loras_list) > 1:
+            lora_str = f"{len(loras_list)} LoRAs ({loras_list[0].get('file', '')}, ...)"
+        elif s.get("lora") and s["lora"] != "none":
+            lora_str = f"{s['lora']} ({s['lora_weight']})"
+        else:
+            lora_str = "No LoRA"
         refine_str = s.get("refine_mode", "unified").capitalize() if s.get("auto_refine") == "true" else "Off"
         category_tag = f"[{s.get('category', 'Shoot')}] " if s.get("category") else ""
 
@@ -162,6 +181,12 @@ def main():
 
     # If no filter active or empty search, append management action shortcuts at bottom
     if not raw_query:
+        items.append({
+            "title": "🔄 Sync Draw Things Presets into CLI Shoots",
+            "subtitle": "Import/refresh all Draw Things custom_configs.json presets for CLI generation",
+            "arg": json.dumps({"action": "sync_shoots"}),
+            "icon": {"path": "icon.png"}
+        })
         items.append({
             "title": "💾 Save Current Configuration as New Shoot Type",
             "subtitle": "Type 'dt:shoot save <name>' to store current settings as a reusable shoot preset",

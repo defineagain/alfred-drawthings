@@ -27,6 +27,7 @@ from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).parent.resolve()))
 from helpers import CONFIG_DIR, load_config
+from shoots import sync_shoots_from_presets
 
 MARKER_START = "// === BEGIN_SYNCED_PRESETS ==="
 MARKER_END = "// === END_SYNCED_PRESETS ==="
@@ -427,8 +428,10 @@ def sync_all_scripts(
     scripts_dir: Optional[Path] = None,
     configs_path: Optional[Path] = None,
     state_file: Optional[Path] = None,
+    sync_shoots: bool = True,
+    shoots_file: Optional[Path] = None,
 ) -> dict:
-    """Sync all marker-enabled .js scripts in Draw Things' Scripts directory."""
+    """Sync all marker-enabled .js scripts in Draw Things' Scripts directory and CLI Shoot Types."""
     target_scripts_dir = (
         Path(scripts_dir).expanduser() if scripts_dir else get_drawthings_scripts_dir()
     )
@@ -479,6 +482,17 @@ def sync_all_scripts(
         else:
             unchanged.append(item["name"])
 
+    shoots_sync = None
+    if sync_shoots:
+        try:
+            shoots_sync = sync_shoots_from_presets(
+                source["presets_map"],
+                shoots_file=shoots_file,
+            )
+        except Exception as exc:
+            sys.stderr.write(f"Warning: Failed to sync CLI shoots: {exc}\n")
+            shoots_sync = {"error": str(exc), "total": 0, "added": [], "updated": [], "removed": [], "unchanged": []}
+
     now_ts = time.time()
     state = {
         "last_sync_ts": now_ts,
@@ -488,6 +502,7 @@ def sync_all_scripts(
         "unchanged_count": len(unchanged),
         "unmarked_count": len(unmarked),
         "updated_files": updated,
+        "shoots_total": shoots_sync.get("total", 0) if shoots_sync else 0,
         "configs_path": str(target_configs_path),
         "scripts_dir": str(target_scripts_dir),
     }
@@ -502,6 +517,7 @@ def sync_all_scripts(
         "unchanged": unchanged,
         "unmarked": unmarked,
         "preset_count": len(source["presets_map"]),
+        "shoots_sync": shoots_sync,
         "configs_path": str(target_configs_path),
         "scripts_dir": str(target_scripts_dir),
         "last_sync_iso": state["last_sync_iso"],

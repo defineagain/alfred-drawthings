@@ -9,7 +9,9 @@ import os
 import sys
 import json
 import re
+import tempfile
 from pathlib import Path
+from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).parent.resolve()))
 from helpers import load_config, save_config, CONFIG_DIR
@@ -123,12 +125,61 @@ BUILTIN_SHOOTS = [
 ]
 
 
-def load_custom_shoots() -> list:
+def _normalize_loras(data: dict) -> tuple:
+    """Extract normalized LoRA list plus primary (lora, lora_weight) from a Draw Things config dict."""
+    loras = []
+    raw_loras = data.get("loras")
+    if isinstance(raw_loras, list):
+        for item in raw_loras:
+            if isinstance(item, dict):
+                l_file = str(item.get("file") or "").strip()
+                if not l_file or l_file.lower() == "none":
+                    continue
+                try:
+                    l_weight = float(item.get("weight", 1.0))
+                except (TypeError, ValueError):
+                    l_weight = 1.0
+                entry = {
+                    "file": l_file,
+                    "weight": l_weight,
+                    "mode": str(item.get("mode") or "all"),
+                }
+                if item.get("version"):
+                    entry["version"] = item["version"]
+                loras.append(entry)
+            elif isinstance(item, str) and item.strip() and item.strip().lower() != "none":
+                loras.append({"file": item.strip(), "weight": 1.0, "mode": "all"})
+
+    if not loras and data.get("lora") and str(data["lora"]).strip().lower() != "none":
+        try:
+            w = float(data.get("lora_weight", 1.0))
+        except (TypeError, ValueError):
+            w = 1.0
+        loras.append({"file": str(data["lora"]).strip(), "weight": w, "mode": "all"})
+
+    primary_lora = loras[0]["file"] if loras else "none"
+    primary_weight = loras[0]["weight"] if loras else 1.0
+    return loras, primary_lora, primary_weight
+
+
+def _extract_cfg_value(data: dict, default: float = 1.0) -> float:
+    """Read guidance scale across Draw Things / Alfred naming variants."""
+    for key in ("guidanceScale", "guidance_scale", "cfg"):
+        if key in data and data[key] is not None:
+            try:
+                return float(data[key])
+            except (TypeError, ValueError):
+                pass
+    return default
+
+
+def load_custom_shoots(shoots_file: Optional[Path] = None) -> list:
     """Load user-defined custom shoot types from shoots.json."""
-    if not SHOOTS_FILE.exists():
+    target = Path(shoots_file).expanduser() if shoots_file else SHOOTS_FILE
+    if not target.exists():
         return []
     try:
-        with open(SHOOTS_FILE, "r", encoding="utf-8") as f:
+        with open(target, "r", encoding="utf-8") as f:
             data = json.load(f)
             if isinstance(data, list):
                 return data
@@ -137,11 +188,135 @@ def load_custom_shoots() -> list:
     return []
 
 
-def save_custom_shoots(shoots: list):
-    """Save user-defined custom shoot types to shoots.json."""
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-    with open(SHOOTS_FILE, "w", encoding="utf-8") as f:
-        json.dump(shoots, f, indent=2)
+def save_custom_shoots(shoots: list, shoots_file: Optional[Path] = None):
+    """Save user-defined custom shoot types to shoots.json atomically."""
+    target = Path(shoots_file).expanduser() if shoots_file else SHOOTS_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(shoots, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(str(tmp_path), str(target))
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def sync_shoots_from_presets(presets_map: dict, shoots_file: Optional[Path] = None) -> dict:
+    """
+    Sync Draw Things custom_configs.json presets into shoots.json.
+    Preserves all manual custom shoots (source != 'drawthings_preset').
+    """
+    target_file = Path(shoots_file).expanduser() if shoots_file else SHOOTS_FILE
+    existing_all = load_custom_shoots(target_file)
+    manual_shoots = [s for s in existing_all if isinstance(s, dict) and s.get("source") != "drawthings_preset"]
+    existing_synced = {
+        s.get("id"): s
+        for s in existing_all
+        if isinstance(s, dict) and s.get("source") == "drawthings_preset" and s.get("id")
+    }
+
+    used_ids = {s.get("id") for s in manual_shoots if s.get("id")}
+    synced_entries = []
+    added = []
+    updated = []
+    unchanged = []
+
+    for raw_name, raw_cfg in (presets_map or {}).items():
+        if not isinstance(raw_name, str) or not raw_name.strip() or not isinstance(raw_cfg, dict):
+            continue
+        clean_name = raw_name.strip()
+        cfg = raw_cfg.get("configuration") if isinstance(raw_cfg.get("configuration"), dict) else raw_cfg
+
+        base_slug = re.sub(r"[^\w]+", "_", clean_name.lower()).strip("_") or "preset"
+        base_id = f"dt_{base_slug}"
+        shoot_id = base_id
+        suffix = 2
+        while shoot_id in used_ids:
+            shoot_id = f"{base_id}_{suffix}"
+            suffix += 1
+        used_ids.add(shoot_id)
+
+        loras, primary_lora, primary_weight = _normalize_loras(cfg)
+        model = str(cfg.get("model") or "z_image_turbo_1.0_q8p.ckpt")
+        try:
+            steps = int(cfg.get("steps", 8))
+        except (TypeError, ValueError):
+            steps = 8
+        try:
+            width = int(cfg.get("width", 1024))
+        except (TypeError, ValueError):
+            width = 1024
+        try:
+            height = int(cfg.get("height", 1024))
+        except (TypeError, ValueError):
+            height = 1024
+        cfg_val = _extract_cfg_value(cfg, 1.0)
+        try:
+            strength = float(cfg.get("strength", 1.0))
+        except (TypeError, ValueError):
+            strength = 1.0
+
+        prev = existing_synced.get(shoot_id, {})
+        summary_parts = [model, f"{width}x{height}", f"{steps} steps"]
+        if loras:
+            summary_parts.append(f"{len(loras)} LoRA(s)")
+
+        entry = {
+            "id": shoot_id,
+            "name": clean_name,
+            "category": "Draw Things Preset",
+            "source": "drawthings_preset",
+            "description": " | ".join(summary_parts),
+            "model": model,
+            "loras": loras,
+            "lora": primary_lora,
+            "lora_weight": primary_weight,
+            "steps": steps,
+            "width": width,
+            "height": height,
+            "cfg": cfg_val,
+            "strength": strength,
+            "upscaler": str(cfg.get("upscaler") or ""),
+            "raw_config": cfg,
+            "refine_mode": prev.get("refine_mode", "unified"),
+            "auto_refine": str(prev.get("auto_refine", "false")).lower(),
+            "prompt_anchor": prev.get("prompt_anchor", ""),
+            "is_builtin": False,
+        }
+        if cfg.get("sampler") is not None:
+            entry["sampler"] = cfg["sampler"]
+        if cfg.get("shift") is not None:
+            entry["shift"] = cfg["shift"]
+
+        if shoot_id not in existing_synced:
+            added.append(clean_name)
+        elif existing_synced[shoot_id] != entry:
+            updated.append(clean_name)
+        else:
+            unchanged.append(clean_name)
+
+        synced_entries.append(entry)
+
+    new_ids = {e["id"] for e in synced_entries}
+    removed = [s.get("name", sid) for sid, s in existing_synced.items() if sid not in new_ids]
+
+    if added or updated or removed:
+        save_custom_shoots(manual_shoots + synced_entries, shoots_file=target_file)
+
+    return {
+        "added": added,
+        "updated": updated,
+        "removed": removed,
+        "unchanged": unchanged,
+        "total": len(synced_entries),
+    }
 
 
 def get_all_shoots() -> list:
@@ -190,15 +365,19 @@ def activate_shoot(shoot_id: str) -> dict:
     Returns the updated configuration.
     """
     shoot = get_shoot_by_id(shoot_id)
+    loras, primary_lora, primary_weight = _normalize_loras(shoot)
     updates = {
         "active_shoot": shoot["id"],
         "default_model": shoot.get("model", "z_image_turbo_1.0_q8p.ckpt"),
-        "default_lora": shoot.get("lora", "none"),
-        "default_lora_weight": float(shoot.get("lora_weight", 1.0)),
+        "default_lora": primary_lora,
+        "default_lora_weight": float(primary_weight),
+        "default_loras": loras,
         "default_steps": int(shoot.get("steps", 8)),
         "default_width": int(shoot.get("width", 1024)),
         "default_height": int(shoot.get("height", 1024)),
         "default_cfg": float(shoot.get("cfg", 1.0)),
+        "default_shift": shoot.get("shift", ""),
+        "default_sampler": shoot.get("sampler", ""),
         "refine_mode": shoot.get("refine_mode", "unified"),
         "auto_refine": str(shoot.get("auto_refine", "true")).lower()
     }
@@ -262,24 +441,13 @@ def import_shoot_from_json(json_input: str, custom_name: str = "") -> dict:
     # Extract model
     model = data.get("model") or data.get("base_model") or data.get("default_model", "z_image_turbo_1.0_q8p.ckpt")
 
-    # Extract LoRA
-    lora = "none"
-    lora_weight = 1.0
-    if "loras" in data and isinstance(data["loras"], list) and data["loras"]:
-        first_lora = data["loras"][0]
-        if isinstance(first_lora, dict):
-            lora = first_lora.get("file", "none")
-            lora_weight = float(first_lora.get("weight", 1.0))
-        elif isinstance(first_lora, str):
-            lora = first_lora
-    elif "lora" in data:
-        lora = data["lora"]
-        lora_weight = float(data.get("lora_weight", 1.0))
+    # Extract LoRAs (single + multi-LoRA)
+    loras, lora, lora_weight = _normalize_loras(data)
 
     steps = int(data.get("steps", data.get("num_inference_steps", 8)))
     width = int(data.get("width", data.get("image_width", 1024)))
     height = int(data.get("height", data.get("image_height", 1024)))
-    cfg = float(data.get("cfg", data.get("guidance_scale", 1.0)))
+    cfg = _extract_cfg_value(data, 1.0)
     refine_mode = data.get("refine_mode", "unified")
     auto_refine = str(data.get("auto_refine", "true")).lower()
 
@@ -289,6 +457,7 @@ def import_shoot_from_json(json_input: str, custom_name: str = "") -> dict:
         "category": data.get("category", "Imported Configuration"),
         "description": data.get("description", f"Imported Draw Things configuration for {model}"),
         "model": model,
+        "loras": loras,
         "lora": lora,
         "lora_weight": lora_weight,
         "steps": steps,
@@ -298,8 +467,13 @@ def import_shoot_from_json(json_input: str, custom_name: str = "") -> dict:
         "refine_mode": refine_mode,
         "auto_refine": auto_refine,
         "prompt_anchor": data.get("prompt_anchor", ""),
+        "raw_config": data,
         "is_builtin": False
     }
+    if data.get("shift") is not None:
+        imported_shoot["shift"] = data["shift"]
+    if data.get("sampler") is not None:
+        imported_shoot["sampler"] = data["sampler"]
 
     custom = load_custom_shoots()
     custom = [s for s in custom if s.get("id") != shoot_id]
@@ -328,18 +502,22 @@ def delete_custom_shoot(shoot_id: str) -> bool:
 def export_shoot_to_json(shoot_id: str = None) -> str:
     """Export a shoot type as standard Draw Things JSON configuration."""
     shoot = get_shoot_by_id(shoot_id) if shoot_id else get_active_shoot()
+    default_ver = "z_image" if "z_image" in shoot["model"] else "krea_2"
+    loras, _, _ = _normalize_loras(shoot)
+    exported_loras = [
+        {
+            "file": item["file"],
+            "weight": item["weight"],
+            "version": item.get("version", default_ver),
+        }
+        for item in loras
+    ]
     export_data = {
         "name": shoot["name"],
         "category": shoot.get("category", "Shoot Type"),
         "description": shoot.get("description", ""),
         "model": shoot["model"],
-        "loras": [
-            {
-                "file": shoot["lora"],
-                "weight": shoot["lora_weight"],
-                "version": "z_image" if "z_image" in shoot["model"] else "krea_2"
-            }
-        ] if shoot.get("lora") and shoot["lora"] != "none" else [],
+        "loras": exported_loras,
         "steps": shoot["steps"],
         "width": shoot["width"],
         "height": shoot["height"],
@@ -348,6 +526,10 @@ def export_shoot_to_json(shoot_id: str = None) -> str:
         "auto_refine": shoot.get("auto_refine", "true"),
         "prompt_anchor": shoot.get("prompt_anchor", "")
     }
+    if shoot.get("shift") is not None:
+        export_data["shift"] = shoot["shift"]
+    if shoot.get("sampler") is not None:
+        export_data["sampler"] = shoot["sampler"]
     return json.dumps(export_data, indent=2)
 
 
